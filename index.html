@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>KPower Tracker | Token & Usage Manager</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'Inter', 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #eef2f7 0%, #d9e0e8 100%);
+      padding: 24px 20px;
+      min-height: 100vh;
+    }
+
+    /* main container */
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* header */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      background: linear-gradient(135deg, #1e3c2c, #2b5e3b);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.3px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header p {
+      color: #2c3e2f;
+      font-weight: 500;
+      margin-top: 6px;
+      opacity: 0.8;
+    }
+
+    /* cards grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(2px);
+      border-radius: 32px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.02);
+      padding: 1.5rem;
+      transition: transform 0.2s ease, box-shadow 0.2s;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-left: 5px solid #f5b042;
+      padding-left: 12px;
+      color: #1e2f23;
+    }
+
+    .balance-badge {
+      background: #1e3c2c;
+      color: white;
+      border-radius: 60px;
+      padding: 10px 16px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 2rem;
+      margin: 10px 0;
+    }
+
+    .balance-badge span {
+      font-size: 1rem;
+      font-weight: normal;
+      display: block;
+      opacity: 0.8;
+    }
+
+    .alert-box {
+      background: #fff1e0;
+      border-left: 8px solid #e67e22;
+      padding: 12px 16px;
+      border-radius: 20px;
+      margin-top: 12px;
+      font-weight: 500;
+      color: #a5580c;
+    }
+
+    .alert-critical {
+      background: #ffe6e5;
+      border-left-color: #c0392b;
+      color: #b91c1c;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 12px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #ccc;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: block;
+      margin-bottom: 6px;
+      color: #2d4a2c;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 40px;
+      border: 1px solid #cfdfcd;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+      background: white;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #f5b042;
+      box-shadow: 0 0 0 3px rgba(245, 176, 66, 0.2);
+    }
+
+    button {
+      background: #1e3c2c;
+      color: white;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    button.secondary {
+      background: #f0b86e;
+      color: #2c2c2c;
+    }
+
+    button.danger {
+      background: #d9534f;
+    }
+
+    button.outline {
+      background: transparent;
+      border: 1px solid #2b5e3b;
+      color: #2b5e3b;
+    }
+
+    button.small {
+      width: auto;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+    }
+
+    .history-table {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 6px;
+      border-bottom: 1px solid #e2e8e6;
+    }
+
+    th {
+      color: #2c5e2d;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: #d9534f;
+      font-size: 1.2rem;
+      cursor: pointer;
+      width: 28px;
+      padding: 0;
+      margin: 0;
+      font-weight: bold;
+    }
+
+    .total-row {
+      font-weight: 800;
+      background: #f9f3e7;
+      margin-top: 8px;
+      padding: 8px 6px;
+      border-radius: 24px;
+    }
+
+    .flex-btns {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .estimator-value {
+      background: #eef4ec;
+      border-radius: 28px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+
+    hr {
+      margin: 18px 0;
+      border-color: #e0e9de;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 0.75rem;
+      color: #4a6741;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 16px;
+      }
+      .card {
+        padding: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="header">
+    <h1>⚡ KPower Tracker</h1>
+    <p>Token usage estimator · low unit alerts · spending history</p>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- Balance + Alerts Card -->
+    <div class="card">
+      <div class="card-title">🔋 Current Balance</div>
+      <div class="balance-badge" id="currentUnitsDisplay">-- kWh</div>
+      <div id="alertContainer"></div>
+      <div class="stat-row">
+        <span>⚡ Total units purchased</span>
+        <strong id="totalPurchasedUnits">0</strong>
+      </div>
+      <div class="stat-row">
+        <span>📉 Total consumed</span>
+        <strong id="totalConsumedUnits">0</strong>
+      </div>
+      <div class="form-group">
+        <label>🔔 Low units threshold (kWh)</label>
+        <input type="number" id="thresholdInput" step="1" value="20" min="1">
+      </div>
+    </div>
+
+    <!-- Token Usage Estimator Card -->
+    <div class="card">
+      <div class="card-title">📊 Token Usage Estimator</div>
+      <div class="stat-row">
+        <span>📅 Avg. consumption (from logs)</span>
+        <strong id="avgUsageFromLogs">-- kWh/day</strong>
+      </div>
+      <div class="flex-btns" style="margin: 4px 0 8px;">
+        <button id="syncAvgBtn" class="outline small" style="width: auto;">↻ Use this average</button>
+      </div>
+      <div class="form-group">
+        <label>⚙️ Estimator daily usage (kWh/day)</label>
+        <input type="number" id="estimatorRate" step="0.5" value="12" placeholder="e.g., 10.5">
+      </div>
+      <div class="estimator-value" id="estimationResult">
+        ⏳ Estimated days left: -- days
+      </div>
+      <div id="estimationNote" style="font-size: 0.75rem; margin-top: 6px; color: #4a6741;"></div>
+      <button id="applyEstimatorAlert" class="secondary" style="margin-top: 10px;">🔍 Update forecast</button>
+    </div>
+
+    <!-- Add Token & Consumption -->
+    <div class="card">
+      <div class="card-title">➕ Add Transaction</div>
+      <div style="margin-bottom: 12px;"><strong>💰 New Token Purchase</strong></div>
+      <div class="form-group">
+        <label>Amount (KES)</label>
+        <input type="number" id="purchaseAmount" placeholder="e.g., 1000" step="1">
+      </div>
+      <div class="form-group">
+        <label>Units bought (kWh)</label>
+        <input type="number" id="purchaseUnits" placeholder="e.g., 200" step="1">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="purchaseDate">
+      </div>
+      <button id="addPurchaseBtn">➕ Add Token Purchase</button>
+      
+      <hr>
+      <div style="margin-bottom: 12px;"><strong>🔌 Record Consumption</strong></div>
+      <div class="form-group">
+        <label>Units used (kWh)</label>
+        <input type="number" id="consumptionUnits" placeholder="e.g., 12.5" step="0.5">
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="consumptionDate">
+      </div>
+      <button id="addConsumptionBtn">📉 Log Usage</button>
+      <div class="flex-btns" style="margin-top: 16px;">
+        <button id="clearAllDataBtn" class="danger" style="background:#b33;">🗑️ Reset all data</button>
+        <button id="loadDemoBtn" class="outline">📋 Load demo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Spending & Consumption History Section -->
+  <div class="card" style="margin-top: 8px;">
+    <div class="card-title">💰 Spending History & Purchases</div>
+    <div class="history-table">
+      <table id="purchasesTable">
+        <thead>
+          <tr><th>Date</th><th>Amount (KES)</th><th>Units (kWh)</th><th></th></tr>
+        </thead>
+        <tbody id="purchasesTbody">
+          <tr><td colspan="4">No purchases yet</td></tr>
+        </tbody>
+      </table>
+      <div id="totalSpentDisplay" class="total-row" style="text-align: right; font-weight: bold;">Total spent: KES 0</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 8px;">
+    <div class="card-title">📋 Consumption History</div>
+    <div class="history-table">
+      <table id="consumptionsTable">
+        <thead><tr><th>Date</th><th>Units used (kWh)</th><th></th></tr></thead>
+        <tbody id="consumptionsTbody">
+          <tr><td colspan="3">No consumption logged</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <footer>⚡ Kenya Power style · Token tracking made simple · Estimates based on your usage logs</footer>
+</div>
+
+<script>
+  // ---------- DATA MODELS ----------
+  let purchases = [];     // { id, date, amountPaid, unitsBought }
+  let consumptions = [];  // { id, date, unitsConsumed }
+
+  // ---------- HELPER FUNCTIONS ----------
+  function saveToLocalStorage() {
+    localStorage.setItem('kpower_purchases', JSON.stringify(purchases));
+    localStorage.setItem('kpower_consumptions', JSON.stringify(consumptions));
+  }
+
+  function loadFromLocalStorage() {
+    const storedPurchases = localStorage.getItem('kpower_purchases');
+    const storedConsumptions = localStorage.getItem('kpower_consumptions');
+    if (storedPurchases) purchases = JSON.parse(storedPurchases);
+    if (storedConsumptions) consumptions = JSON.parse(storedConsumptions);
+  }
+
+  // compute total purchased units
+  function getTotalPurchasedUnits() {
+    return purchases.reduce((sum, p) => sum + (p.unitsBought || 0), 0);
+  }
+
+  // compute total consumed units
+  function getTotalConsumedUnits() {
+    return consumptions.reduce((sum, c) => sum + (c.unitsConsumed || 0), 0);
+  }
+
+  // current balance (units left)
+  function getCurrentUnits() {
+    return getTotalPurchasedUnits() - getTotalConsumedUnits();
+  }
+
+  // average daily usage based on consumption logs (actual)
+  function calculateAverageDailyUsageFromLogs() {
+    if (!consumptions.length) return null;
+    // find min and max date
+    let dates = consumptions.map(c => new Date(c.date)).filter(d => !isNaN(d.getTime()));
+    if (dates.length === 0) return null;
+    let minDate = new Date(Math.min(...dates));
+    let maxDate = new Date(Math.max(...dates));
+    if (minDate.getTime() === maxDate.getTime()) {
+      // only one day with consumption
+      const singleConsumption = consumptions.reduce((acc, c) => acc + c.unitsConsumed, 0);
+      return singleConsumption;
+    }
+    const dayDiff = Math.ceil((maxDate - minDate) / (1000 * 60 * 60 * 24));
+    if (dayDiff <= 0) return consumptions.reduce((acc, c) => acc + c.unitsConsumed, 0);
+    const totalUnits = consumptions.reduce((acc, c) => acc + c.unitsConsumed, 0);
+    return parseFloat((totalUnits / dayDiff).toFixed(2));
+  }
+
+  // total spending (KES)
+  function getTotalSpent() {
+    return purchases.reduce((sum, p) => sum + (p.amountPaid || 0), 0);
+  }
+
+  // update all UI components
+  function refreshUI() {
+    const currentUnits = getCurrentUnits();
+    const totalPurchased = getTotalPurchasedUnits();
+    const totalConsumed = getTotalConsumedUnits();
+    const totalSpent = getTotalSpent();
+    const avgLogs = calculateAverageDailyUsageFromLogs();
+
+    // update balance & stats
+    document.getElementById('currentUnitsDisplay').innerHTML = `${currentUnits.toFixed(2)} kWh <span>available balance</span>`;
+    document.getElementById('totalPurchasedUnits').innerText = totalPurchased.toFixed(2);
+    document.getElementById('totalConsumedUnits').innerText = totalConsumed.toFixed(2);
+    
+    // avg usage display
+    const avgLogsElem = document.getElementById('avgUsageFromLogs');
+    if (avgLogs !== null && !isNaN(avgLogs)) {
+      avgLogsElem.innerText = `${avgLogs} kWh/day`;
+    } else {
+      avgLogsElem.innerText = '— (log usage first)';
+    }
+
+    // spending history table
+    const purchasesTbody = document.getElementById('purchasesTbody');
+    if (purchases.length === 0) {
+      purchasesTbody.innerHTML = '<tr><td colspan="4">No purchases yet</td></tr>';
+    } else {
+      purchasesTbody.innerHTML = purchases.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(p => `
+        <tr>
+          <td>${p.date}</td>
+          <td>KES ${p.amountPaid.toFixed(2)}</td>
+          <td>${p.unitsBought.toFixed(2)} kWh</td>
+          <td><button class="delete-btn" data-id="${p.id}" data-type="purchase">✖</button></td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('totalSpentDisplay').innerHTML = `💰 Total spent: KES ${totalSpent.toFixed(2)}`;
+
+    // consumption table
+    const consTbody = document.getElementById('consumptionsTbody');
+    if (consumptions.length === 0) {
+      consTbody.innerHTML = '<tr><td colspan="3">No consumption logged</td></tr>';
+    } else {
+      consTbody.innerHTML = consumptions.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).map(c => `
+        <tr>
+          <td>${c.date}</td>
+          <td>${c.unitsConsumed.toFixed(2)} kWh</td>
+          <td><button class="delete-btn" data-id="${c.id}" data-type="consumption">✖</button></td>
+        </tr>
+      `).join('');
+    }
+
+    // attach delete events after table render
+    document.querySelectorAll('.delete-btn[data-type="purchase"]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = btn.getAttribute('data-id');
+        deletePurchaseById(id);
+      });
+    });
+    document.querySelectorAll('.delete-btn[data-type="consumption"]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const id = btn.getAttribute('data-id');
+        deleteConsumptionById(id);
+      });
+    });
+
+    // LOW UNITS ALERT (based on threshold)
+    const threshold = parseFloat(document.getElementById('thresholdInput').value);
+    const alertContainer = document.getElementById('alertContainer');
+    if (!isNaN(threshold) && currentUnits <= threshold) {
+      if (currentUnits <= 0) {
+        alertContainer.innerHTML = `<div class="alert-box alert-critical">⚠️ CRITICAL: No units left! Purchase tokens immediately.</div>`;
+      } else {
+        alertContainer.innerHTML = `<div class="alert-box">⚠️ LOW UNITS ALERT: Only ${currentUnits.toFixed(2)} kWh remaining (below ${threshold} kWh). Recharge soon!</div>`;
+      }
+    } else {
+      alertContainer.innerHTML = `<div class="alert-box" style="background:#e8f5e9; border-left-color:#2e7d32;">✅ Units are stable. Balance: ${currentUnits.toFixed(2)} kWh</div>`;
+    }
+
+    // update estimator based on current estimatorRate field
+    updateEstimatorDisplay();
+
+    // save to localStorage after any change
+    saveToLocalStorage();
+  }
+
+  // Usage estimator logic
+  function updateEstimatorDisplay() {
+    const currentUnits = getCurrentUnits();
+    let estimatorDaily = parseFloat(document.getElementById('estimatorRate').value);
+    if (isNaN(estimatorDaily) || estimatorDaily <= 0) estimatorDaily = 0.01;
+    const daysLeft = currentUnits / estimatorDaily;
+    const resultDiv = document.getElementById('estimationResult');
+    const noteDiv = document.getElementById('estimationNote');
+    if (currentUnits <= 0) {
+      resultDiv.innerHTML = `⚠️ No units left – please add tokens.`;
+      noteDiv.innerHTML = `Estimator requires positive balance.`;
+    } else {
+      if (daysLeft < 1) {
+        resultDiv.innerHTML = `⏳ Less than 1 day of usage left! (≈ ${(daysLeft*24).toFixed(1)} hours)`;
+      } else {
+        resultDiv.innerHTML = `📆 Estimated ${daysLeft.toFixed(1)} days until empty <br> <span style="font-size:0.8rem;">(based on ${estimatorDaily.toFixed(2)} kWh/day)</span>`;
+      }
+      const threshold = parseFloat(document.getElementById('thresholdInput').value);
+      if (!isNaN(threshold) && currentUnits <= threshold) {
+        noteDiv.innerHTML = `⚠️ Already below low threshold! Consider buying tokens.`;
+      } else if (currentUnits / estimatorDaily <= 3 && currentUnits > 0) {
+        noteDiv.innerHTML = `🔔 Alert: Your tokens may run out in less than 3 days. Plan a purchase.`;
+      } else {
+        noteDiv.innerHTML = `✨ Estimator helps you plan recharge. Adjust daily usage above if needed.`;
+      }
+    }
+  }
+
+  // delete functions
+  function deletePurchaseById(id) {
+    purchases = purchases.filter(p => p.id !== id);
+    refreshUI();
+  }
+  function deleteConsumptionById(id) {
+    consumptions = consumptions.filter(c => c.id !== id);
+    refreshUI();
+  }
+
+  // add purchase
+  function addPurchase(amountPaid, unitsBought, date) {
+    if (isNaN(amountPaid) || amountPaid <= 0) { alert("Enter valid amount (KES > 0)"); return false; }
+    if (isNaN(unitsBought) || unitsBought <= 0) { alert("Units must be > 0 kWh"); return false; }
+    if (!date) { alert("Select a date"); return false; }
+    const newPurchase = {
+      id: Date.now() + '-' + Math.random().toString(36).substr(2, 6),
+      date: date,
+      amountPaid: parseFloat(amountPaid),
+      unitsBought: parseFloat(unitsBought)
+    };
+    purchases.push(newPurchase);
+    refreshUI();
+    return true;
+  }
+
+  // add consumption (can't exceed current units)
+  function addConsumption(unitsConsumed, date) {
+    if (isNaN(unitsConsumed) || unitsConsumed <= 0) { alert("Consumption must be > 0 kWh"); return false; }
+    if (!date) { alert("Pick a date"); return false; }
+    const current = getCurrentUnits();
+    if (unitsConsumed > current) {
+      alert(`Cannot consume ${unitsConsumed} kWh. Only ${current.toFixed(2)} kWh available. Adjust consumption or add tokens.`);
+      return false;
+    }
+    const newConsumption = {
+      id: Date.now() + '-' + Math.random().toString(36).substr(2, 6),
+      date: date,
+      unitsConsumed: parseFloat(unitsConsumed)
+    };
+    consumptions.push(newConsumption);
+    refreshUI();
+    return true;
+  }
+
+  // reset all data
+  function resetAllData() {
+    if (confirm("⚠️ This will delete ALL purchases and consumption history. Are you sure?")) {
+      purchases = [];
+      consumptions = [];
+      refreshUI();
+    }
+  }
+
+  // load demo data (realistic scenario)
+  function loadDemoData() {
+    if (confirm("Load demo entries? (current data will be replaced)")) {
+      purchases = [];
+      consumptions = [];
+      // demo purchases: typical Kenya Power tokens
+      purchases.push({ id: 'demo_p1', date: '2026-04-01', amountPaid: 1000, unitsBought: 205.5 });
+      purchases.push({ id: 'demo_p2', date: '2026-04-10', amountPaid: 500, unitsBought: 98.2 });
+      purchases.push({ id: 'demo_p3', date: '2026-04-18', amountPaid: 700, unitsBought: 145.0 });
+      // consumption logs (realistic usage)
+      consumptions.push({ id: 'demo_c1', date: '2026-04-02', unitsConsumed: 11.2 });
+      consumptions.push({ id: 'demo_c2', date: '2026-04-03', unitsConsumed: 10.5 });
+      consumptions.push({ id: 'demo_c3', date: '2026-04-04', unitsConsumed: 12.0 });
+      consumptions.push({ id: 'demo_c4', date: '2026-04-05', unitsConsumed: 9.8 });
+      consumptions.push({ id: 'demo_c5', date: '2026-04-06', unitsConsumed: 13.2 });
+      consumptions.push({ id: 'demo_c6', date: '2026-04-07', unitsConsumed: 10.0 });
+      consumptions.push({ id: 'demo_c7', date: '2026-04-08', unitsConsumed: 11.7 });
+      consumptions.push({ id: 'demo_c8', date: '2026-04-09', unitsConsumed: 9.3 });
+      consumptions.push({ id: 'demo_c9', date: '2026-04-10', unitsConsumed: 12.4 });
+      consumptions.push({ id: 'demo_c10', date: '2026-04-11', unitsConsumed: 10.1 });
+      consumptions.push({ id: 'demo_c11', date: '2026-04-12', unitsConsumed: 14.0 });
+      consumptions.push({ id: 'demo_c12', date: '2026-04-13', unitsConsumed: 8.9 });
+      consumptions.push({ id: 'demo_c13', date: '2026-04-14', unitsConsumed: 11.5 });
+      consumptions.push({ id: 'demo_c14', date: '2026-04-15', unitsConsumed: 12.3 });
+      consumptions.push({ id: 'demo_c15', date: '2026-04-16', unitsConsumed: 9.6 });
+      consumptions.push({ id: 'demo_c16', date: '2026-04-17', unitsConsumed: 13.8 });
+      consumptions.push({ id: 'demo_c17', date: '2026-04-18', unitsConsumed: 10.9 });
+      consumptions.push({ id: 'demo_c18', date: '2026-04-19', unitsConsumed: 11.0 });
+      refreshUI();
+      // after demo, auto adjust estimator rate to match average from logs
+      setTimeout(() => {
+        const avg = calculateAverageDailyUsageFromLogs();
+        if (avg && !isNaN(avg)) {
+          document.getElementById('estimatorRate').value = avg;
+          updateEstimatorDisplay();
+        }
+      }, 50);
+    }
+  }
+
+  // sync average from logs to estimator input
+  function syncAverageToEstimator() {
+    const avg = calculateAverageDailyUsageFromLogs();
+    if (avg !== null && !isNaN(avg) && avg > 0) {
+      document.getElementById('estimatorRate').value = avg;
+      updateEstimatorDisplay();
+      refreshUI(); // re-trigger display consistency
+    } else {
+      alert("No consumption data yet. Add usage logs first to calculate average.");
+    }
+  }
+
+  // ----- EVENT LISTENERS & INITIALIZATION -----
+  document.addEventListener('DOMContentLoaded', () => {
+    loadFromLocalStorage();
+    // if both arrays empty, provide gentle demo option but not auto-override user preference? we give optional demo, but user can also add manually
+    if (purchases.length === 0 && consumptions.length === 0) {
+      // show empty state, but we don't force demo; we just set default estimator placeholder
+      document.getElementById('estimatorRate').value = 12;
+    } else {
+      // if data exists, optionally set estimator based on logs average
+      const existingAvg = calculateAverageDailyUsageFromLogs();
+      if (existingAvg && !isNaN(existingAvg) && existingAvg > 0) {
+        document.getElementById('estimatorRate').value = existingAvg;
+      }
+    }
+    refreshUI();
+
+    // add purchase event
+    document.getElementById('addPurchaseBtn').addEventListener('click', () => {
+      const amount = document.getElementById('purchaseAmount').value;
+      const units = document.getElementById('purchaseUnits').value;
+      let date = document.getElementById('purchaseDate').value;
+      if (!date) {
+        date = new Date().toISOString().slice(0,10);
+      }
+      addPurchase(amount, units, date);
+      document.getElementById('purchaseAmount').value = '';
+      document.getElementById('purchaseUnits').value = '';
+      document.getElementById('purchaseDate').value = '';
+    });
+
+    // add consumption
+    document.getElementById('addConsumptionBtn').addEventListener('click', () => {
+      const units = document.getElementById('consumptionUnits').value;
+      let date = document.getElementById('consumptionDate').value;
+      if (!date) date = new Date().toISOString().slice(0,10);
+      addConsumption(units, date);
+      document.getElementById('consumptionUnits').value = '';
+      document.getElementById('consumptionDate').value = '';
+    });
+
+    // reset all
+    document.getElementById('clearAllDataBtn').addEventListener('click', resetAllData);
+    // load demo
+    document.getElementById('loadDemoBtn').addEventListener('click', loadDemoData);
+    // sync avg
+    document.getElementById('syncAvgBtn').addEventListener('click', syncAverageToEstimator);
+    // update estimator when manual rate changes or apply button
+    const estimatorInput = document.getElementById('estimatorRate');
+    estimatorInput.addEventListener('input', () => updateEstimatorDisplay());
+    document.getElementById('applyEstimatorAlert').addEventListener('click', () => updateEstimatorDisplay());
+    // threshold change -> refresh alert
+    document.getElementById('thresholdInput').addEventListener('input', () => refreshUI());
+  });
+</script>
+</body>
+</html>
